@@ -1,0 +1,11 @@
+data/raw/*
+!data/raw/.gitkeep
+build/
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+kaggle.json
+*.pyc
+.DS_Store
