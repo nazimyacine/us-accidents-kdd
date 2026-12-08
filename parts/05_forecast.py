@@ -6,7 +6,13 @@
 #
 # **Method.**
 # 1. We count the accidents of each calendar month. This gives a *time series*: one value per month.
-#    The last month is removed if it is incomplete (fewer than 28 days of data), otherwise it would look like a sudden drop.
+#    We keep **January 2017 to January 2023** only, because the months outside this window show how the data
+#    was *collected*, not how many accidents happened:
+#    - 2016: the collection starts step by step (2 accidents in January 2016, 58 in February, about 3,500 by the summer);
+#    - February and March 2023: one of the three traffic data sources (Source2) stops completely, so the counts
+#      fall from about 10,000 to 3,555 and 1,897 accidents.
+#    July and August 2020 are also low (about 2,300 instead of 5,500): it is a collection gap of the same kind.
+#    We keep these two months to have a continuous series, but they make the models less precise.
 # 2. We hide the last 12 months, train two forecasting models on the months before, and compare
 #    their predictions with the real values of the hidden months (this is a *hold-out test*):
 #    - **Seasonal naive** (baseline): "next January = last January". Any useful model must beat it.
@@ -29,19 +35,14 @@ from statsmodels.tsa.statespace.sarimax import SARIMAX         # SARIMA model
 
 # Function: monthly_accident_counts
 # Goal: turn the accident table into a monthly time series (number of accidents per month)
-# Input: df (pd.DataFrame, cleaned, with a datetime column Start_Time)
+# Input: df (pd.DataFrame, cleaned, with a datetime column Start_Time),
+#        start and end (str "YYYY-MM", first and last month kept, see the markdown above for the choice)
 # Output: pd.Series indexed by month start dates, values = number of accidents
-def monthly_accident_counts(df):
+def monthly_accident_counts(df, start="2017-01", end="2023-01"):
     # count accidents per calendar month ("MS" = month start)
     counts = df.set_index("Start_Time").resample("MS").size()
-    # drop the last month if the data stops before its end (incomplete month)
-    last_day = df["Start_Time"].max()
-    if last_day.day < 28:
-        counts = counts.iloc[:-1]
-    # drop the first month if the data starts after its beginning (incomplete month)
-    first_day = df["Start_Time"].min()
-    if first_day.day > 3:
-        counts = counts.iloc[1:]
+    # keep only the months where the data collection is stable
+    counts = counts.loc[start:end]
     counts.index.freq = "MS"          # tell statsmodels the series is monthly
     counts.name = "accidents"
     return counts
@@ -108,11 +109,12 @@ def evaluate_forecast_models(series, test_size=12):
 
 # Function: query_forecast
 # Goal: Query 3, monthly accident counts and a forecast of the next months with the best model
-# Input: df (pd.DataFrame, cleaned), horizon (int, months to forecast), test_size (int, months for the hold-out test)
+# Input: df (pd.DataFrame, cleaned), horizon (int, months to forecast), test_size (int, months for the hold-out test),
+#        start and end (str "YYYY-MM", study window passed to monthly_accident_counts)
 # Output: (pd.DataFrame with Month, Actual, Forecast, Lower, Upper ; plotly Figure)
 #         the model comparison table is stored in result.attrs["metrics"]
-def query_forecast(df, horizon=12, test_size=12):
-    series = monthly_accident_counts(df)
+def query_forecast(df, horizon=12, test_size=12, start="2017-01", end="2023-01"):
+    series = monthly_accident_counts(df, start, end)
     metrics = evaluate_forecast_models(series, test_size)
     best_model = metrics.loc[0, "Model"]                       # smallest MAE on the hidden months
     prediction, bounds = fit_forecast_model(series, best_model, horizon)  # retrain on all the months
