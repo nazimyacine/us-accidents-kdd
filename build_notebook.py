@@ -8,6 +8,7 @@ Usage:
         # written to build/test_notebook.ipynb so the final notebook is never touched
 """
 import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -55,6 +56,7 @@ def assemble(files, test_mode):
 # Input: nb (NotebookNode)
 # Output: executed NotebookNode (raises if a cell fails)
 def execute(nb):
+    os.environ["NO_DASHBOARD"] = "1"  # the kernel inherits it: main() does not start the web server
     ep = ExecutePreprocessor(timeout=1800, kernel_name="python3")
     ep.preprocess(nb, {"metadata": {"path": str(ROOT)}})  # run from the repo root
     return nb
