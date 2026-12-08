@@ -1,5 +1,6 @@
 data/raw/*
 !data/raw/.gitkeep
+!data/raw/US_Accidents_March23_sampled_500k.zip
 build/
 __pycache__/
 .ipynb_checkpoints/

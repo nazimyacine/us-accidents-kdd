@@ -5,12 +5,9 @@
 - File used: `US_Accidents_March23_sampled_500k.csv` (random sample of 500,000 accidents out of 7.7 million, 46 columns)
 - License: CC BY-NC-SA 4.0. Authors: Moosavi et al., "A Countrywide Traffic Accident Dataset" (2019).
 
-Download (not versioned, too large for GitHub):
-```bash
-pip install kaggle   # needs ~/.kaggle/kaggle.json
-kaggle datasets download sobhanmoosavi/us-accidents -f US_Accidents_March23_sampled_500k.csv -p data/raw --unzip
-```
-or download the file by hand from the Kaggle page and put it in `data/raw/`.
+The 500k sample is not a file of the Kaggle page itself: the author links it from the dataset description
+(Google Drive, `US_Accidents_March23_sampled_500k.zip`, 52 MB). It is versioned here as
+`data/raw/US_Accidents_March23_sampled_500k.zip`; pandas reads the zipped CSV directly, no need to unzip.
 
 ## Processed file (versioned)
 `data/processed/us_accidents_light.csv.gz`: same 500k rows, only the columns kept after cleaning.

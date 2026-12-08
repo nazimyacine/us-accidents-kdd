@@ -83,7 +83,8 @@ Traffic_Calming, Traffic_Signal, Turning_Loop` + colonnes dérivées `Year, Mont
 5. Code et markdown du notebook en **anglais** (cours en anglais).
 
 ## Données
-- `data/raw/` : CSV Kaggle (non versionné, trop gros). Téléchargement décrit dans `data/README.md`.
+- `data/raw/US_Accidents_March23_sampled_500k.zip` : échantillon officiel de 500 000 lignes, versionné
+  (52 Mo). `pd.read_csv` lit le zip directement, ne pas le décompresser. Rien à télécharger.
 - `data/processed/` : fichier allégé versionné, produit par la partie 01, pour que le notebook
   tourne directement après un `git clone`.
 - `data/external/` : population des États (petit fichier, versionné).
@@ -93,7 +94,7 @@ Traffic_Calming, Traffic_Signal, Turning_Loop` + colonnes dérivées `Year, Mont
 - **Aucune** mention d'un outil d'IA (Claude, Codex...) dans les commits, PR ou fichiers : pas de
   ligne `Co-Authored-By`, pas de "Generated with...". Seuls les membres de l'équipe apparaissent
   comme auteurs.
-- Ne pas committer `data/raw/` ni de fichier de plus de 50 Mo.
+- Ne pas committer d'autre fichier de plus de 50 Mo (ni le CSV décompressé).
 
 ## Vérifier sa partie
 Les dépendances sont installées par le membre lui-même avant de lancer l'agent (le bac à sable
