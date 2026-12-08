@@ -36,7 +36,6 @@ DATASET_NAME = "US Accidents (2016-2023), Kaggle: sobhanmoosavi/us-accidents, 50
 GITHUB_URL = "https://github.com/nazimyacine/us-accidents-kdd"
 
 RAW_PATH = Path("data/raw/US_Accidents_March23_sampled_500k.zip")      # official 500k sample, zipped CSV (52 MB, in git)
-PROCESSED_PATH = Path("data/processed/us_accidents_light.csv.gz")        # light version (in git)
 POPULATION_PATH = Path("data/external/us_state_population.csv")          # external dataset (bonus)
 DASHBOARD_HTML_PATH = Path("deliverables/Bougadoum_dashboard.html")      # dashboard evidence
 
@@ -53,7 +52,5 @@ _TEST_DATA = None
 def get_test_data():
     global _TEST_DATA
     if _TEST_DATA is None:
-        # use the light file if it exists, otherwise the raw Kaggle file
-        path = PROCESSED_PATH if PROCESSED_PATH.exists() else RAW_PATH
-        _TEST_DATA = clean_data(load_data(path))  # functions defined in part 01
+        _TEST_DATA = clean_data(load_data(RAW_PATH))  # functions defined in part 01
     return _TEST_DATA
