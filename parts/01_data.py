@@ -134,6 +134,22 @@ def summarize_data(df):
 # Weather columns keep their missing values (for example `Precipitation(in)` is empty for about 28% of the rows).
 # Filling them with an average would invent weather that was never measured; each query decides how to handle them.
 #
+# ### Outliers in the weather columns
+# The raw summary shows impossible weather values (for example 207 °F or a wind of 822 mph): they are sensor or
+# recording errors. We do **not** remove the accident (its date, place and severity are still correct): we only
+# **replace the wrong weather value by a missing value**, so it does not distort averages and categories.
+# The limits come from physical records in the contiguous United States:
+#
+# | Column | Valid range | Reason | Values set to missing |
+# |---|---|---|---|
+# | `Temperature(F)` | -70 to 134 °F | US records: 134 °F (Death Valley, 1913) and -70 °F (Montana, 1954) | 4 (-77.8, 140, 196, 207) |
+# | `Wind_Speed(mph)` | 0 to 100 mph | a sustained wind above 100 mph is a major hurricane, roads would be closed | 7 (127 to 822.8) |
+# | `Precipitation(in)` | 0 to 5 in per hour | rainfall above 5 inches in one hour is almost never observed; the file has a suspicious group of values close to 10 in | 29 |
+#
+# `Visibility(mi)` is a special case: most weather stations report at most **10 miles** (meaning "clear"),
+# but about 2,000 rows have values from 11 to 130 miles reported by other stations. These are not errors,
+# but the scale is not the same as the rest of the data, so we **cap visibility at 10 miles** to make all rows comparable.
+#
 # ### New columns (transformation)
 # From `Start_Time` we create `Year`, `Month` (1-12), `Hour` (0-23) and `Weekday` (0 = Monday, 6 = Sunday),
 # used to group the accidents in time.
@@ -148,9 +164,18 @@ KEPT_COLUMNS = [
     "Station", "Stop", "Traffic_Calming", "Traffic_Signal", "Turning_Loop",
 ]
 
+# physically possible range of the weather columns: values outside are recording errors (see the markdown above)
+VALID_RANGES = {
+    "Temperature(F)": (-70, 134),
+    "Wind_Speed(mph)": (0, 100),
+    "Precipitation(in)": (0, 5),
+}
+VISIBILITY_CAP = 10  # miles: maximum reported by most weather stations
+
 
 # Function: clean_data
-# Goal: keep the useful columns, fix their types, remove unusable rows and add time columns
+# Goal: keep the useful columns, fix their types, remove unusable rows, remove weather outliers
+#       and add time columns
 # Input: df (pd.DataFrame, raw data returned by load_data)
 # Output: pd.DataFrame, cleaned data (KEPT_COLUMNS + Year, Month, Hour, Weekday)
 def clean_data(df):
@@ -169,6 +194,16 @@ def clean_data(df):
     out["Severity"] = out["Severity"].astype(int)
     bool_cols = KEPT_COLUMNS[KEPT_COLUMNS.index("Amenity"):]  # Amenity ... Turning_Loop
     out[bool_cols] = out[bool_cols].astype(bool)
+
+    # weather outliers: replace impossible values by NaN (the accident itself is kept)
+    for col, (low, high) in VALID_RANGES.items():
+        wrong = (out[col] < low) | (out[col] > high)  # NaN compares as False, so missing values stay missing
+        out.loc[wrong, col] = np.nan
+        print(f"clean_data: {wrong.sum():,} values of {col} outside [{low}, {high}] set to missing")
+    # visibility above 10 miles is brought back to the common scale of the weather stations
+    n_capped = (out["Visibility(mi)"] > VISIBILITY_CAP).sum()
+    out["Visibility(mi)"] = out["Visibility(mi)"].clip(upper=VISIBILITY_CAP)
+    print(f"clean_data: {n_capped:,} values of Visibility(mi) capped at {VISIBILITY_CAP} miles")
 
     # new time columns derived from Start_Time
     out["Year"] = out["Start_Time"].dt.year
