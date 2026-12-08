@@ -47,11 +47,13 @@ query_accidents_by_state(df, pop_df) -> (pd.DataFrame, go.Figure)
 query_pattern_mining(df, min_support=..., min_confidence=...) -> (pd.DataFrame, go.Figure)
 query_forecast(df, horizon=12) -> (pd.DataFrame, go.Figure)
 query_spatial_clustering(df, state="CA", eps_km=..., min_samples=...) -> (pd.DataFrame, go.Figure)
-build_dashboard(results, team, dataset_name) -> dash.Dash
-export_dashboard_html(results, team, dataset_name, path) -> str
+build_dashboard(results, team, dataset_name, df=None) -> dash.Dash
+export_dashboard_html(results, team, dataset_name, path, df=None) -> str
+save_light_data(df, path) -> None                              # écrit data/processed/us_accidents_light.csv.gz
 ```
 `results` est un dict : `{"q1": (df, fig), "q2": (df, fig), "q3": (df, fig), "q4": (df, fig)}`.
-Toutes les figures sont des figures **Plotly** (`plotly.graph_objects.Figure`), pour être
+Le dashboard rappelle `query_spatial_clustering(df, state=...)` quand on change d'État : elle doit
+rester rapide (moins de 30 s). Toutes les figures sont des figures **Plotly** (`plotly.graph_objects.Figure`), pour être
 réutilisées telles quelles dans le dashboard Dash.
 
 Colonnes produites par `clean_data` (les autres parties s'appuient dessus) :
