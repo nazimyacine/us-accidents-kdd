@@ -86,11 +86,15 @@ def kpi_cards(kpis):
 # Input: df (pd.DataFrame)
 # Output: dash_table.DataTable
 def data_table(df):
-    return dash_table.DataTable(data=df.to_dict("records"),
-                                columns=[{"name": str(c), "id": str(c)} for c in df.columns],
-                                style_table={"overflowX": "auto"}, page_size=10,
-                                style_cell={"fontFamily": "sans-serif", "fontSize": "13px", "padding": "4px 8px"},
-                                style_header={"fontWeight": "600", "background": "#eef1f5"})
+    # Dash announces that DataTable will move out of Dash in a future major version (replacement: dash-ag-grid).
+    # It works with the installed version, so we hide only this DeprecationWarning instead of adding a dependency.
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", DeprecationWarning)
+        return dash_table.DataTable(data=df.to_dict("records"),
+                                    columns=[{"name": str(c), "id": str(c)} for c in df.columns],
+                                    style_table={"overflowX": "auto"}, page_size=10,
+                                    style_cell={"fontFamily": "sans-serif", "fontSize": "13px", "padding": "4px 8px"},
+                                    style_header={"fontWeight": "600", "background": "#eef1f5"})
 
 
 # Function: build_dashboard
