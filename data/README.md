@@ -9,10 +9,6 @@ The 500k sample is not a file of the Kaggle page itself: the author links it fro
 (Google Drive, `US_Accidents_March23_sampled_500k.zip`, 52 MB). It is versioned here as
 `data/raw/US_Accidents_March23_sampled_500k.zip`; pandas reads the zipped CSV directly, no need to unzip.
 
-## Processed file (versioned)
-`data/processed/us_accidents_light.csv.gz`: same 500k rows, only the columns kept after cleaning.
-It lets the notebook run right after `git clone`, without Kaggle.
-
 ## External dataset (bonus): US state population
 `data/external/us_state_population.csv`, columns `State` (2-letter USPS code), `State_Name`, `Population`.
 51 rows: the 50 states and the District of Columbia (Puerto Rico excluded, it is not in the accidents data).
