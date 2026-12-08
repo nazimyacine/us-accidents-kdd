@@ -2,7 +2,7 @@
 
 Final project of the **Programming for Data Science** course (ESILV, A4).
 
-**Team:** Nazim BOUGADOUM (team head), Akihito, Baptiste
+**Team:** Nazim BOUGADOUM (team head), Akihito RAFFIN, Baptiste MARSEILLE
 **Dataset:** [US Accidents (2016-2023)](https://www.kaggle.com/datasets/sobhanmoosavi/us-accidents), 500k sample
 **External dataset (bonus):** US state population (US Census Bureau)
 

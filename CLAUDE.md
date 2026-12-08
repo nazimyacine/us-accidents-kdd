@@ -2,7 +2,7 @@
 
 ## Le projet
 Projet final du cours **Programming for Data Science** (ESILV, Hugo Alatrista-Salas).
-Équipe : Nazim Bougadoum (chef), Akihito, Baptiste.
+Équipe : Nazim Bougadoum (chef), Akihito Raffin, Baptiste Marseille.
 Dataset : **US Accidents (2016-2023)**, Kaggle `sobhanmoosavi/us-accidents`, fichier échantillonné
 `US_Accidents_March23_sampled_500k.csv` (500 000 accidents, 46 colonnes).
 Dataset externe (point bonus) : population des États américains (US Census Bureau).

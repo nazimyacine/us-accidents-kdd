@@ -4,8 +4,8 @@
 #
 # ## Team members and GitHub link
 # - Nazim, BOUGADOUM (team head)
-# - Akihito, TODO_FAMILY_NAME (team member)
-# - Baptiste, TODO_FAMILY_NAME (team member)
+# - Akihito, RAFFIN (team member)
+# - Baptiste, MARSEILLE (team member)
 #
 # GitHub repository: https://github.com/nazimyacine/us-accidents-kdd
 #
@@ -31,7 +31,7 @@ pd.set_option("display.max_columns", 60)
 
 # %%
 # Global constants shared by every part of the notebook
-TEAM = ["Nazim BOUGADOUM (team head)", "Akihito TODO_FAMILY_NAME", "Baptiste TODO_FAMILY_NAME"]
+TEAM = ["Nazim BOUGADOUM (team head)", "Akihito RAFFIN", "Baptiste MARSEILLE"]
 DATASET_NAME = "US Accidents (2016-2023), Kaggle: sobhanmoosavi/us-accidents, 500k sample"
 GITHUB_URL = "https://github.com/nazimyacine/us-accidents-kdd"
 
