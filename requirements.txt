@@ -1,11 +1,15 @@
-pandas>=2.2
-numpy>=1.26
-plotly>=5.24
-dash>=2.18
-scikit-learn>=1.5
-mlxtend>=0.23
-statsmodels>=0.14
-jupytext>=1.16
-nbformat>=5.10
-nbconvert>=7.16
-ipykernel>=6.29
+# Exact versions of the reference build (the one that produces Bougadoum_notebook.ipynb).
+# Even with these versions, numerical optimizations (Holt-Winters, SARIMA) can differ in the last digit
+# from one processor to another, because numpy/scipy pick CPU-specific routines.
+pandas==3.0.5
+numpy==2.5.3
+scipy==1.18.1
+plotly==7.2.0
+dash==4.5.2
+scikit-learn==1.9.1
+mlxtend==0.25.0
+statsmodels==0.15.0
+jupytext==1.19.8
+nbformat==5.11.1
+nbconvert==7.17.2
+ipykernel==7.4.0

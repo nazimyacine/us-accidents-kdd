@@ -94,6 +94,10 @@ Traffic_Calming, Traffic_Signal, Turning_Loop` + colonnes dérivées `Year, Mont
 - Ne pas committer d'autre fichier de plus de 50 Mo (ni le CSV décompressé).
 
 ## Vérifier sa partie
+Le notebook final et le dashboard HTML sont construits et poussés **uniquement par Nazim**
+(machine de référence). Les autres membres testent avec `--test` et ne committent pas
+`Bougadoum_notebook.ipynb` ni `deliverables/` : les calculs d'optimisation (Holt-Winters, SARIMA)
+peuvent varier au dernier chiffre d'une machine à l'autre.
 Les dépendances sont installées par le membre lui-même avant de lancer l'agent (le bac à sable
 de Codex bloque souvent le réseau). Si un paquet manque, l'agent s'arrête et le signale.
 ```bash
