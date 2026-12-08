@@ -29,6 +29,8 @@
 # The forecast must be read as "how many accidents this dataset would record", not the real number of accidents in the US.
 
 # %%
+import warnings                                                # to silence one harmless statsmodels message
+from statsmodels.tools.sm_exceptions import EstimationWarning  # warning class raised by statsmodels
 from statsmodels.tsa.holtwinters import ExponentialSmoothing   # Holt-Winters model
 from statsmodels.tsa.statespace.sarimax import SARIMAX         # SARIMA model
 
@@ -84,8 +86,14 @@ def fit_forecast_model(train, model_name, steps):
     if model_name == "SARIMA":
         # (1,1,1): uses last month and last error, on the month-to-month change
         # (0,1,1,12): same idea for the yearly seasonality
-        model = SARIMAX(train, order=(1, 1, 1), seasonal_order=(0, 1, 1, 12),
-                        enforce_stationarity=False, enforce_invertibility=False).fit(disp=False)
+        # the default constraints (stationarity, invertibility) are kept: they keep the coefficients in a
+        # stable range, and without them the optimization did not converge on our series
+        with warnings.catch_warnings():
+            # statsmodels may say that it replaces its starting values by zeros; the fit still converges
+            warnings.simplefilter("ignore", EstimationWarning)
+            model = SARIMAX(train, order=(1, 1, 1), seasonal_order=(0, 1, 1, 12)).fit(disp=False, maxiter=200)
+        if not model.mle_retvals["converged"]:
+            print("Warning: SARIMA did not converge")   # shown on purpose: a non converged model is not reliable
         result = model.get_forecast(steps)
         bounds = result.conf_int(alpha=0.05)
         bounds.columns = ["lower", "upper"]
