@@ -52,7 +52,6 @@ query_forecast(df, horizon=12) -> (pd.DataFrame, go.Figure)
 query_spatial_clustering(df, state="CA", eps_km=..., min_samples=...) -> (pd.DataFrame, go.Figure)
 build_dashboard(results, team, dataset_name, df=None) -> dash.Dash
 export_dashboard_html(results, team, dataset_name, path, df=None) -> str
-save_light_data(df, path) -> None                              # écrit data/processed/us_accidents_light.csv.gz
 ```
 `results` est un dict : `{"q1": (df, fig), "q2": (df, fig), "q3": (df, fig), "q4": (df, fig)}`.
 Le dashboard rappelle `query_spatial_clustering(df, state=...)` quand on change d'État : elle doit
@@ -85,8 +84,6 @@ Traffic_Calming, Traffic_Signal, Turning_Loop` + colonnes dérivées `Year, Mont
 ## Données
 - `data/raw/US_Accidents_March23_sampled_500k.zip` : échantillon officiel de 500 000 lignes, versionné
   (52 Mo). `pd.read_csv` lit le zip directement, ne pas le décompresser. Rien à télécharger.
-- `data/processed/` : fichier allégé versionné, produit par la partie 01, pour que le notebook
-  tourne directement après un `git clone`.
 - `data/external/` : population des États (petit fichier, versionné).
 
 ## Git

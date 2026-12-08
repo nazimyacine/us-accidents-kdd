@@ -7,8 +7,8 @@
 # 3. **Data mining**: the four queries.
 # 4. **Interpretation and visualization**: show each result, export the static dashboard and launch the Dash app.
 #
-# If the Kaggle file is not in `data/raw/`, the light file of `data/processed/` (same 500,000 rows, cleaned columns)
-# is used, so the notebook runs right after `git clone`.
+# The data file (`data/raw/US_Accidents_March23_sampled_500k.zip`) is stored in the repository,
+# so the notebook runs right after `git clone`.
 
 # %%
 import os                                     # read the environment variable that disables the live dashboard
@@ -21,7 +21,7 @@ from IPython.display import display           # show tables nicely in the notebo
 # Output: (results dict, cleaned DataFrame, Dash app)
 def main(launch_dashboard=True, port=8050):
     # Step 1: data collection and understanding
-    data_path = RAW_PATH if RAW_PATH.exists() else PROCESSED_PATH
+    data_path = RAW_PATH
     print(f"Step 1. Loading {data_path}")
     raw = load_data(data_path)
     summarize_data(raw)
@@ -29,8 +29,6 @@ def main(launch_dashboard=True, port=8050):
     # Step 2: cleaning, transformation and external dataset
     print("\nStep 2. Cleaning and enrichment")
     df = clean_data(raw)
-    if data_path == RAW_PATH and not PROCESSED_PATH.exists():
-        save_light_data(df, PROCESSED_PATH)   # keep a light copy for people who clone the repository
     population = load_population(POPULATION_PATH)
     print(f"Cleaned data: {df.shape[0]:,} rows, {df.shape[1]} columns")
 
