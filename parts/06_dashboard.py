@@ -137,12 +137,47 @@ def build_dashboard(results, team, dataset_name, df=None):
     return app
 
 
+# Function: map_to_geo
+# Goal: redraw a tile map (scatter_map, whose background is downloaded from a map server) as a plain geo map
+#       drawn on US state borders, so that it also works with no internet connection
+# Input: fig (plotly Figure)
+# Output: plotly Figure (the same one if it has no tile map traces)
+def map_to_geo(fig):
+    if not any(trace.type == "scattermap" for trace in fig.data):
+        return fig
+    geo_fig = go.Figure()
+    for trace in fig.data:
+        geo_fig.add_trace(go.Scattergeo(
+            lat=trace.lat, lon=trace.lon, name=trace.name, mode="markers",
+            legendgroup=trace.legendgroup, showlegend=trace.showlegend,
+            marker=dict(color=trace.marker.color, size=5, opacity=trace.marker.opacity),
+            customdata=trace.customdata, hovertemplate=trace.hovertemplate))
+    geo_fig.update_layout(title=fig.layout.title, legend=fig.layout.legend, template="plotly_white",
+                          margin=dict(l=0, r=0, t=50, b=0), height=600)
+    # US map with state borders, zoomed on the points
+    # (the US projection shows the whole country: zoom on the state with the mouse wheel)
+    geo_fig.update_geos(scope="usa", showsubunits=True,
+                        subunitcolor="#9AA3B2", landcolor="#F4F4F0", showland=True)
+    return geo_fig
+
+
+# Function: offline_geo_assets
+# Goal: script that gives plotly.js the US state shapes directly, instead of downloading them from cdn.plot.ly
+# Input: none (reads assets/usa_110m.json, from the sane-topojson package, MIT license)
+# Output: str, a <script> tag to put before plotly.js (empty if the file is missing)
+def offline_geo_assets():
+    shapes = Path("assets/usa_110m.json")
+    if not shapes.exists():
+        return ""
+    return f"<script>window.PlotlyGeoAssets = {{topojson: {{usa_110m: {shapes.read_text()}}}}};</script>"
+
+
 # Function: export_dashboard_html
 # Goal: write a static HTML copy of the dashboard (evidence that it works, can be opened without Python)
 # Input: results (dict), team (list of str), dataset_name (str), path (str or Path), df (pd.DataFrame, optional)
 # Output: str, path of the written file
 def export_dashboard_html(results, team, dataset_name, path, df=None):
-    parts = [f"<h1>US Accidents (2016-2023): when, where and how</h1>",
+    parts = [offline_geo_assets(), f"<h1>US Accidents (2016-2023): when, where and how</h1>",
              f"<p><b>Dataset:</b> {dataset_name}<br><b>Team:</b> {', '.join(team)}<br>"
              f"<b>GitHub:</b> <a href='{GITHUB_URL}'>{GITHUB_URL}</a></p>"]
     if df is not None:
@@ -151,8 +186,8 @@ def export_dashboard_html(results, team, dataset_name, path, df=None):
         title, text = QUERY_INFO[key]
         res_df, fig = results[key]
         parts.append(f"<h2>{title}</h2><p>{text}</p>")
-        # plotly.js is embedded once (first chart) so the file also works offline
-        parts.append(fig.to_html(full_html=False, include_plotlyjs=(i == 0)))
+        # plotly.js is embedded once (first chart) and maps need no download, so the file also works offline
+        parts.append(map_to_geo(fig).to_html(full_html=False, include_plotlyjs=(i == 0)))
         parts.append(main_table(key, res_df).to_html(index=False, border=0, classes="tbl"))
     style = ("<style>body{font-family:sans-serif;max-width:1200px;margin:auto;padding:16px}"
              ".tbl{border-collapse:collapse;font-size:13px}.tbl td,.tbl th{padding:4px 8px;border-bottom:1px solid #ddd}</style>")
